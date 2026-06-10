@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>产品参数智能整理翻译工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', 'Arial', '微软雅黑', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            font-family: 'Arial', '微软雅黑', sans-serif;
+        }
+        
+        .header p {
+            font-size: 1rem;
+            opacity: 0.9;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 15px 20px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .card-header h3 {
+            color: #333;
+            font-family: 'Arial', '微软雅黑', sans-serif;
+        }
+        
+        .card-body {
+            padding: 20px;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 350px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: 'Courier New', 'Consolas', monospace;
+            font-size: 13px;
+            resize: vertical;
+            transition: border-color 0.3s;
+            line-height: 1.5;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+        
+        /* 输出区域样式 - 使用Arial字体 */
+        .output-box {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            min-height: 350px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Arial', 'Segoe UI', '微软雅黑', sans-serif;
+            font-size: 14px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            line-height: 1.6;
+            color: #333;
+        }
+        
+        /* 输出内容中的每一行 */
+        .output-box p, .output-box div {
+            font-family: 'Arial', 'Segoe UI', sans-serif;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 6px;
+        }
+        
+        /* 项目符号样式 */
+        .output-bullet {
+            margin-bottom: 8px;
+            padding-left: 8px;
+        }
+        
+        .config-panel {
+            background: #f0f2f5;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .config-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .config-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .config-group label {
+            font-weight: 500;
+            color: #333;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        select, input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102,126,234,0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button.secondary {
+            background: #6c757d;
+        }
+        
+        button.secondary:hover {
+            background: #5a6268;
+        }
+        
+        .copy-btn {
+            background: #28a745;
+            padding: 8px 16px;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .copy-btn:hover {
+            background: #218838;
+        }
+        
+        .copy-all-btn {
+            background: #17a2b8;
+            padding: 8px 16px;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .copy-all-btn:hover {
+            background: #138496;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .status {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            text-align: center;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .example-btn {
+            background: #17a2b8;
+            font-size: 13px;
+            padding: 8px 16px;
+        }
+        
+        .example-btn:hover {
+            background: #138496;
+        }
+        
+        .product-title-box {
+            background: #e8f4fd;
+            border-left: 4px solid #2196F3;
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+        }
+        
+        .product-title-box label {
+            font-weight: bold;
+            color: #1976d2;
+            display: block;
+            margin-bottom: 8px;
+            font-family: 'Arial', sans-serif;
+            font-size: 13px;
+        }
+        
+        .product-title-text {
+            font-size: 15px;
+            word-break: break-word;
+            line-height: 1.5;
+            font-weight: 500;
+            font-family: 'Arial', 'Segoe UI', sans-serif;
+            color: #0056b3;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .api-note {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 12px;
+            color: #666;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        hr {
+            margin: 10px 0;
+            border: none;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            .header h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📦 产品参数智能整理翻译工具</h1>
+            <p>粘贴杂乱的产品参数 → AI智能整理 → 翻译成目标语言 → 生成产品标题</p>
+        </div>
+        
+        <div class="config-panel">
+            <div class="config-row">
+                <div class="config-group">
+                    <label>🎯 目标语言:</label>
+                    <select id="targetLang">
+                        <option value="西班牙语">🇪🇸 西班牙语 (Español)</option>
+                        <option value="英语">🇬🇧 英语 (English)</option>
+                        <option value="法语">🇫🇷 法语 (Français)</option>
+                        <option value="德语">🇩🇪 德语 (Deutsch)</option>
+                        <option value="葡萄牙语">🇵🇹 葡萄牙语 (Português)</option>
+                        <option value="意大利语">🇮🇹 意大利语 (Italiano)</option>
+                    </select>
+                </div>
+                <div class="config-group">
+                    <label>📷 产品类型:</label>
+                    <select id="productType">
+                        <option value="耳机">🎧 耳机 / 耳麦</option>
+                        <option value="充电器">🔋 充电器 / 充电头</option>
+                        <option value="音箱">🔊 音箱 / 扬声器</option>
+                        <option value="数据线">🔌 数据线 / 充电线</option>
+                        <option value="移动电源">📱 移动电源 / 充电宝</option>
+                        <option value="手机壳">📱 手机壳 / 保护套</option>
+                        <option value="屏幕保护膜">🛡️ 屏幕保护膜 / 钢化膜</option>
+                        <option value="通用产品">📦 通用产品</option>
+                    </select>
+                </div>
+                <button id="translateBtn">✨ 智能整理 & 翻译</button>
+                <button id="clearBtn" class="secondary">🗑️ 清空</button>
+                <button id="exampleBtn" class="example-btn">📋 填充示例</button>
+            </div>
+            <div class="api-note">
+                ⚡ API Key 已内置，无需配置，直接使用 | 💡 Ctrl+Enter 快速翻译
+            </div>
+        </div>
+        
+        <div class="main-grid">
+            <!-- 左侧：输入区域 -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>📝 输入产品参数</h3>
+                    <span style="font-size:12px; color:#666;">支持任意格式，直接粘贴即可</span>
+                </div>
+                <div class="card-body">
+                    <textarea id="inputText" placeholder="示例：
+型号：DG05
+蓝牙版本：蓝牙5.4
+类型：磁吸骨传导耳机
+裸机重量：34g
+电池容量：180mAh
+播放时间：8小时（80%音量）
+待机时间：150小时
+防水等级：IPX8
+内存：32GB
+充电时间：1.5小时
+颜色：黑灰色、橙色、浅灰色
+
+或者直接复制Excel中的内容，AI会自动识别整理..."></textarea>
+                </div>
+            </div>
+            
+            <!-- 右侧：输出区域 -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>✨ 整理后的产品信息</h3>
+                    <div class="button-group">
+                        <button id="copyAllBtn" class="copy-all-btn">📋 一键复制全部</button>
+                        <button id="copyDescBtn" class="copy-btn">📄 复制描述</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="productTitleBox" class="product-title-box" style="display: none;">
+                        <label>🏷️ 生成的产品标题</label>
+                        <div id="productTitle" class="product-title-text"></div>
+                        <button id="copyTitleBtn" class="copy-btn" style="margin-top: 10px;">📋 复制标题</button>
+                    </div>
+                    <div id="outputText" class="output-box">
+                        等待输入...
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="status" class="status" style="display: none;"></div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 🔑 请在这里填写您的 DeepSeek API Key
+        // ============================================================
+        const DEEPSEEK_API_KEY = "sk-8433bb049b4b4be88aa1232ab10e5287";
+        // ============================================================
+        
+        // DOM 元素
+        const inputText = document.getElementById('inputText');
+        const outputText = document.getElementById('outputText');
+        const productTitleDiv = document.getElementById('productTitle');
+        const productTitleBox = document.getElementById('productTitleBox');
+        const translateBtn = document.getElementById('translateBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const exampleBtn = document.getElementById('exampleBtn');
+        const copyDescBtn = document.getElementById('copyDescBtn');
+        const copyTitleBtn = document.getElementById('copyTitleBtn');
+        const copyAllBtn = document.getElementById('copyAllBtn');
+        const targetLang = document.getElementById('targetLang');
+        const productType = document.getElementById('productType');
+        const statusDiv = document.getElementById('status');
+        
+        // 存储当前翻译结果
+        let currentDescription = '';
+        let currentTitle = '';
+        
+        // 示例数据
+        const exampleData = `型号：DG05
+类型：游泳骨传导蓝牙耳机
+蓝牙版本：5.4
+主芯片：AC7006F8
+裸机重量：34g
+电池容量：180mAh
+播放时间：8小时（80%音量）
+待机时间：150小时
+充电时间：1.5小时
+防水等级：IPX8
+内存：32GB本地存储
+音频格式：SBC/AAC
+双连接：支持
+通话降噪：支持
+颜色：深灰色、橙色、浅灰色`;
+        
+        // 显示状态
+        function showStatus(message, type) {
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${type}`;
+            statusDiv.style.display = 'block';
+            setTimeout(() => {
+                if (statusDiv.style.display !== 'none') {
+                    statusDiv.style.display = 'none';
+                }
+            }, 4000);
+        }
+        
+        // 更新输出区域（美化显示）
+        function updateOutput(description, title) {
+            currentDescription = description;
+            currentTitle = title;
+            
+            if (description) {
+                // 将换行符转换为 <br>，并保持格式
+                let formattedDesc = description
+                    .replace(/\n/g, '<br>')
+                    .replace(/• /g, '<span style="color:#667eea; font-weight:bold;">•</span> ');
+                outputText.innerHTML = formattedDesc;
+            }
+            
+            if (title && title.trim() && !title.includes('Error') && !title.includes('失败')) {
+                productTitleDiv.textContent = title;
+                productTitleBox.style.display = 'block';
+            } else {
+                productTitleBox.style.display = 'none';
+            }
+        }
+        
+        // 获取纯文本描述（用于复制）
+        function getPlainDescription() {
+            return currentDescription || '';
+        }
+        
+        // 获取完整内容（标题+描述）
+        function getFullContent() {
+            let content = '';
+            if (currentTitle && currentTitle.trim()) {
+                content += `【产品标题】\n${currentTitle}\n\n`;
+            }
+            if (currentDescription) {
+                content += `【产品描述】\n${currentDescription}`;
+            }
+            return content;
+        }
+        
+        // 一键复制全部
+        copyAllBtn.addEventListener('click', () => {
+            const content = getFullContent();
+            if (content && content !== '【产品描述】') {
+                navigator.clipboard.writeText(content).then(() => {
+                    showStatus('✅ 全部内容已复制到剪贴板（标题+描述）', 'success');
+                }).catch(() => {
+                    showStatus('❌ 复制失败', 'error');
+                });
+            } else {
+                showStatus('没有可复制的内容，请先翻译', 'error');
+            }
+        });
+        
+        // 复制描述
+        copyDescBtn.addEventListener('click', () => {
+            const text = getPlainDescription();
+            if (text && text !== '等待输入...' && text !== '等待翻译...' && !text.includes('翻译中')) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showStatus('✅ 产品描述已复制到剪贴板', 'success');
+                }).catch(() => {
+                    showStatus('❌ 复制失败', 'error');
+                });
+            } else {
+                showStatus('没有可复制的内容，请先翻译', 'error');
+            }
+        });
+        
+        // 复制标题
+        if (copyTitleBtn) {
+            copyTitleBtn.addEventListener('click', () => {
+                const title = currentTitle;
+                if (title && title.trim()) {
+                    navigator.clipboard.writeText(title).then(() => {
+                        showStatus('✅ 产品标题已复制到剪贴板', 'success');
+                    }).catch(() => {
+                        showStatus('❌ 复制失败', 'error');
+                    });
+                } else {
+                    showStatus('没有可复制的内容', 'error');
+                }
+            });
+        }
+        
+        // 清空
+        clearBtn.addEventListener('click', () => {
+            inputText.value = '';
+            outputText.innerHTML = '等待输入...';
+            productTitleBox.style.display = 'none';
+            statusDiv.style.display = 'none';
+            currentDescription = '';
+            currentTitle = '';
+        });
+        
+        // 填充示例
+        exampleBtn.addEventListener('click', () => {
+            inputText.value = exampleData;
+            showStatus('示例数据已填充，点击"智能整理 & 翻译"开始', 'info');
+        });
+        
+        // 翻译函数
+        async function translate() {
+            const text = inputText.value.trim();
+            if (!text) {
+                showStatus('请先输入产品参数', 'error');
+                return;
+            }
+            
+            const lang = targetLang.value;
+            const type = productType.value;
+            
+            // 显示加载状态
+            outputText.innerHTML = '<span style="color:#666;">🔄 AI正在分析和翻译中...</span>';
+            productTitleBox.style.display = 'none';
+            translateBtn.disabled = true;
+            translateBtn.innerHTML = '<span>⏳ 处理中...</span>';
+            
+            try {
+                // 构建提示词 - 整理并翻译描述
+                const descPrompt = `请根据以下产品参数信息，进行智能整理并翻译成${lang}。
+
+原始参数信息：
+${text}
+
+【任务要求】：
+1. 识别并提取所有关键参数，去除重复和无效信息
+2. 按重要性排序：型号 → 类型 → 核心功能 → 技术参数 → 其他
+3. 相似参数合并为一条，用" / "分隔
+4. 只输出有明确值的信息，没有的不要写
+5. 不要输出任何无效占位符（如"No especificado"、"Not specified"、"N/A"）
+
+【输出格式】：
+- 每行以 "• " 开头
+- 只输出${lang}，不要中文
+- 格式示例（${lang}）：
+• Modelo: DG05
+• Tipo: Auriculares de conducción ósea
+• Bluetooth 5.4
+• Batería: 180mAh / 8h reproducción
+
+请直接输出整理翻译后的结果：`;
+
+                // 调用API翻译描述
+                const descResponse = await callDeepSeek(descPrompt);
+                
+                // 生成标题
+                const titlePrompt = `基于以下产品信息，生成一个简短的亚马逊风格产品标题（${lang}）：
+
+${text}
+
+【标题要求】：
+1. 长度：60-100字符
+2. 格式：型号 + 核心功能 + 关键规格
+3. 不要包含品牌名称和兼容性描述
+4. 不要输出无效占位符
+5. 只输出标题本身
+
+请直接输出标题：`;
+
+                const titleResponse = await callDeepSeek(titlePrompt);
+                
+                // 更新界面
+                updateOutput(descResponse, titleResponse);
+                showStatus('✅ 整理和翻译完成！', 'success');
+                
+            } catch (error) {
+                console.error('Error:', error);
+                outputText.innerHTML = `<span style="color:red;">❌ 翻译失败: ${error.message}</span>`;
+                showStatus('翻译失败: ' + error.message, 'error');
+            } finally {
+                translateBtn.disabled = false;
+                translateBtn.innerHTML = '✨ 智能整理 & 翻译';
+            }
+        }
+        
+        // 调用DeepSeek API
+        async function callDeepSeek(prompt) {
+            const url = 'https://api.deepseek.com/v1/chat/completions';
+            
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${DEEPSEEK_API_KEY}`
+                },
+                body: JSON.stringify({
+                    model: 'deepseek-chat',
+                    messages: [
+                        { 
+                            role: 'system', 
+                            content: '你是一位专业的产品翻译和整理专家。请严格按照要求输出，不要添加额外解释。不要输出无效占位符如"No especificado"。只输出有明确值的信息。'
+                        },
+                        { role: 'user', content: prompt }
+                    ],
+                    temperature: 0.3,
+                    max_tokens: 1500
+                })
+            });
+            
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.error?.message || `API请求失败: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            let result = data.choices[0].message.content.trim();
+            
+            // 清理可能出现的占位符
+            const invalidPatterns = [
+                /no especificad[ao]s?/gi,
+                /not specified/gi,
+                /unknown/gi,
+                /n\/a/gi,
+                /pendiente/gi,
+                /sin datos/gi
+            ];
+            
+            invalidPatterns.forEach(pattern => {
+                result = result.replace(pattern, '');
+            });
+            
+            // 清理空行和空项
+            const lines = result.split('\n');
+            const validLines = lines.filter(line => {
+                const trimmed = line.trim();
+                if (!trimmed) return false;
+                if (trimmed === '•') return false;
+                if (trimmed.endsWith(':') || trimmed.endsWith(': ')) return false;
+                return true;
+            });
+            
+            result = validLines.join('\n');
+            
+            return result;
+        }
+        
+        // 绑定翻译按钮事件
+        translateBtn.addEventListener('click', translate);
+        
+        // 支持 Ctrl+Enter 快捷键翻译
+        inputText.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                translate();
+            }
+        });
+        
+        // 初始化
+        outputText.innerHTML = '等待输入...';
+        
+        // 检查API Key是否已配置
+        if (!DEEPSEEK_API_KEY || DEEPSEEK_API_KEY === 'sk-') {
+            outputText.innerHTML = '<span style="color:red;">⚠️ 请先在代码中配置 DeepSeek API Key</span>';
+            translateBtn.disabled = true;
+        } else {
+            showStatus('✅ 工具已就绪，请输入产品参数开始翻译', 'info');
+        }
+    </script>
+</body>
+</html>
